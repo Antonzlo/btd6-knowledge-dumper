@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using BTD_Mod_Helper;
 using BTD_Mod_Helper.Api.Helpers;
@@ -601,6 +603,42 @@ public class Mod : BloonsTD6Mod
         var sim = InGame.instance != null && InGame.instance.bridge != null ? InGame.instance.bridge.simulation : null;
         var model = sim?.model;
         if (model == null) return;
+        Directory.CreateDirectory(dir);
+        var match = InGameData.CurrentGame;
+        var sample = new
+        {
+            gameType = model.gameType.ToString(),
+            subGameType = model.subGameType.ToString(),
+            mode = match?.selectedMode,
+            difficulty = match?.selectedDifficulty,
+            map = match?.selectedMap,
+            mapDifficulty = model.map?.mapDifficulty.ToString(),
+            players = sim.cashManagers?.Count,
+            model.selectedDifficultyRating,
+            model.endRound
+        };
+        if (sample.players > 0 && float.IsFinite(sample.selectedDifficultyRating))
+        {
+            var samplesDir = Path.Combine(dir, "xp-match-samples");
+            Directory.CreateDirectory(samplesDir);
+            var text = JsonSerializer.Serialize(new { version = Application.version, sample },
+                new JsonSerializerOptions { WriteIndented = true });
+            var key = System.Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+            var path = Path.Combine(samplesDir, key + ".json");
+            if (!File.Exists(path))
+            {
+                File.WriteAllText(path + ".tmp", text);
+                File.Move(path + ".tmp", path);
+            }
+            ModHelper.Msg<Mod>($"Recorded match XP rating {sample.selectedDifficultyRating} for {sample.players} players");
+        }
+
+        // A zero rating is itself useful evidence but produces no recoverable base XP curve.
+        if (!float.IsFinite(sample.selectedDifficultyRating) || sample.selectedDifficultyRating <= 0)
+        {
+            DumpFreeplay(dir);
+            return;
+        }
         var heroXp = new List<float>();
         for (var r = 0; r < 500; r++)  // index 0 is the XP for finishing round 1
             heroXp.Add(Simulation.GetXpForRound(r, model));
@@ -618,13 +656,8 @@ public class Mod : BloonsTD6Mod
                 version = Application.version,
                 heroXpPerRound = heroXp,
                 trackDifficultyXpScale = scales,
-                sample = new
-                {
-                    gameType = model.gameType.ToString(),
-                    mapDifficulty = model.map?.mapDifficulty.ToString(),
-                    model.selectedDifficultyRating,
-                    model.endRound
-                }
+                gameTypeXpScale = new { BossRush = Simulation.bossRushXpScale, Rogue = Simulation.rogueHeroXpScale },
+                sample
             },
             new JsonSerializerOptions { WriteIndented = true }));
         ModHelper.Msg<Mod>($"Dumped hero XP for {heroXp.Count} rounds and {scales.Count} map XP scales");

@@ -5,6 +5,7 @@ A Bloons TD 6 developer tool. It writes game facts that the Mod Helper export la
 | Keys | Where | What it writes |
 | --- | --- | --- |
 | F6 | Monkey Knowledge screen | tree layout and knowledge icons, shop and hero order, achievements to `KnowledgeLayout/` |
+| F6 | in a match | round XP, Freeplay scaling, and a match rating sample in `KnowledgeLayout/xp-match-samples/` |
 | Ctrl+Shift+F6 | main menu | all of the above plus the difficulty of each mode, rank XP, hero XP per round and freeplay bloon scaling (`freeplay.json`), by opening the screens and a sandbox match itself |
 | F7 | any screen | game icons to `GameIcons/` |
 | F9 | in a match | the current map (paths, areas, obstacles, placed towers) to `maps.json` and `maps_geo.json` |
@@ -27,6 +28,8 @@ dotnet build -c Release
 
 The project looks for the game in `~/.local/share/Steam/steamapps/common/BloonsTD6`. Pass another folder with `-p:BloonsTD6=<path>`.
 
+To compare match ratings, capture each mode after the simulation starts and while all intended players are still present. Repeating the same capture keeps one sample. Copy `xp-match-samples/` to the wiki's `data/KnowledgeLayout/` alongside `xp.json`; the wiki displays samples from the same game version as its XP curve.
+
 ---
 
 # Knowledge Dumper (русский)
@@ -36,6 +39,7 @@ The project looks for the game in `~/.local/share/Steam/steamapps/common/BloonsT
 | Клавиши | Где | Что записывает |
 | --- | --- | --- |
 | F6 | экран знаний обезьян | раскладку дерева и иконки знаний, порядок магазина и героев, достижения в `KnowledgeLayout/` |
+| F6 | в матче | опыт по раундам, параметры фриплея и замер рейтинга матча в `KnowledgeLayout/xp-match-samples/` |
 | Ctrl+Shift+F6 | главное меню | всё перечисленное, сложность каждого режима, опыт уровней аккаунта, опыт героев по раундам и рост шаров во фриплее (`freeplay.json`): мод сам открывает экраны и матч в песочнице |
 | F7 | любой экран | иконки игры в `GameIcons/` |
 | F9 | в матче | текущую карту (пути, зоны, препятствия, поставленные башни) в `maps.json` и `maps_geo.json` |
@@ -44,3 +48,5 @@ The project looks for the game in `~/.local/share/Steam/steamapps/common/BloonsT
 ## Установка
 
 Нужны MelonLoader и BTD6 Mod Helper. Положите `KnowledgeDumper.dll` в папку `Mods` игры.
+
+Для сравнения рейтингов снимайте замеры после запуска симуляции, пока все нужные игроки ещё в матче. При повторном замере с теми же значениями сохраняется одна запись. Скопируйте `xp-match-samples/` рядом с `xp.json` в `data/KnowledgeLayout/` вики. Вики покажет замеры той же версии игры, что и кривая XP.
